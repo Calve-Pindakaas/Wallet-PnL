@@ -1,0 +1,102 @@
+{
+  "chainId": 8453,
+  "wallet": "0xDe1a0227b4b5F6E26B0FcBf77d2B513942E3c4C0",
+  "tokenDecimals": {
+    "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": 6,
+    "0x4200000000000000000000000000000000000006": 18,
+    "0x00000000000000000000000000000000000dEF01": 18
+  },
+  "txs": [
+    {
+      "_comment": "TX1: Buy 1,000,000 PEPE with 100 USDC (price = $0.0001)",
+      "txHash": "0xaaaa1111111111111111111111111111111111111111111111111111aaaa1111",
+      "blockNumber": 5000001,
+      "timestamp": 1700100000,
+      "from": "0xDe1a0227b4b5F6E26B0FcBf77d2B513942E3c4C0",
+      "to": "0x0000000000000000000000000000000000DEXPool",
+      "value": "0",
+      "gasUsed": "150000",
+      "effectiveGasPrice": "1000000000",
+      "status": 1,
+      "transfers": [
+        {
+          "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "from": "0xDe1a0227b4b5F6E26B0FcBf77d2B513942E3c4C0",
+          "to": "0x0000000000000000000000000000000000DEXPool",
+          "value": "100000000"
+        },
+        {
+          "token": "0x00000000000000000000000000000000000DEF01",
+          "from": "0x0000000000000000000000000000000000DEXPool",
+          "to": "0xDe1a0227b4b5F6E26B0FcBf77d2B513942E3c4C0",
+          "value": "1000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "_comment": "TX2: Buy 500,000 PEPE with 0.05 WETH (ETH~$2120, so price ≈ $0.000212)",
+      "txHash": "0xbbbb2222222222222222222222222222222222222222222222222222bbbb2222",
+      "blockNumber": 5000050,
+      "timestamp": 1700200000,
+      "from": "0xDe1a0227b4b5F6E26B0FcBf77d2B513942E3c4C0",
+      "to": "0x0000000000000000000000000000000000DEXPool",
+      "value": "0",
+      "gasUsed": "180000",
+      "effectiveGasPrice": "1200000000",
+      "status": 1,
+      "transfers": [
+        {
+          "token": "0x4200000000000000000000000000000000000006",
+          "from": "0xDe1a0227b4b5F6E26B0FcBf77d2B513942E3c4C0",
+          "to": "0x0000000000000000000000000000000000DEXPool",
+          "value": "50000000000000000"
+        },
+        {
+          "token": "0x00000000000000000000000000000000000DEF01",
+          "from": "0x0000000000000000000000000000000000DEXPool",
+          "to": "0xDe1a0227b4b5F6E26B0FcBf77d2B513942E3c4C0",
+          "value": "500000000000000000000000"
+        }
+      ]
+    },
+    {
+      "_comment": "TX3: Sell 800,000 PEPE for 200 USDC (price = $0.00025)",
+      "txHash": "0xcccc3333333333333333333333333333333333333333333333333333cccc3333",
+      "blockNumber": 5000200,
+      "timestamp": 1700400000,
+      "from": "0xDe1a0227b4b5F6E26B0FcBf77d2B513942E3c4C0",
+      "to": "0x0000000000000000000000000000000000DEXPool",
+      "value": "0",
+      "gasUsed": "160000",
+      "effectiveGasPrice": "1100000000",
+      "status": 1,
+      "transfers": [
+        {
+          "token": "0x00000000000000000000000000000000000DEF01",
+          "from": "0xDe1a0227b4b5F6E26B0FcBf77d2B513942E3c4C0",
+          "to": "0x0000000000000000000000000000000000DEXPool",
+          "value": "800000000000000000000000"
+        },
+        {
+          "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "from": "0x0000000000000000000000000000000000DEXPool",
+          "to": "0xDe1a0227b4b5F6E26B0FcBf77d2B513942E3c4C0",
+          "value": "200000000"
+        }
+      ]
+    },
+    {
+      "_comment": "TX4: Plain ETH transfer (no swap, should be skipped)",
+      "txHash": "0xdddd4444444444444444444444444444444444444444444444444444dddd4444",
+      "blockNumber": 5000300,
+      "timestamp": 1700500000,
+      "from": "0xDe1a0227b4b5F6E26B0FcBf77d2B513942E3c4C0",
+      "to": "0x1111111111111111111111111111111111111111",
+      "value": "10000000000000000",
+      "gasUsed": "21000",
+      "effectiveGasPrice": "1000000000",
+      "status": 1,
+      "transfers": []
+    }
+  ]
+}

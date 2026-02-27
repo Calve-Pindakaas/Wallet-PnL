@@ -1,0 +1,18 @@
+[
+  { "timestamp": 1700000000, "price": 2050 },
+  { "timestamp": 1700100000, "price": 2080 },
+  { "timestamp": 1700200000, "price": 2120 },
+  { "timestamp": 1700300000, "price": 2100 },
+  { "timestamp": 1700400000, "price": 2150 },
+  { "timestamp": 1700500000, "price": 2200 },
+  { "timestamp": 1700600000, "price": 2180 },
+  { "timestamp": 1700700000, "price": 2250 },
+  { "timestamp": 1700800000, "price": 2300 },
+  { "timestamp": 1700900000, "price": 2280 },
+  { "timestamp": 1701000000, "price": 2350 },
+  { "timestamp": 1710000000, "price": 3400 },
+  { "timestamp": 1720000000, "price": 3100 },
+  { "timestamp": 1730000000, "price": 2600 },
+  { "timestamp": 1740000000, "price": 2800 },
+  { "timestamp": 1750000000, "price": 3000 }
+]

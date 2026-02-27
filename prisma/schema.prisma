@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ── Core entities ────────────────────────────────────────────────────────────
+
+model Wallet {
+  id      Int    @id @default(autoincrement())
+  chainId Int
+  address String
+  label   String?
+
+  rawTransactions RawTransaction[]
+  tokenDeltas     TokenDelta[]
+  trades          Trade[]
+  lots            Lot[]
+  pnlEvents       PnlEvent[]
+  snapshots       WalletSnapshot[]
+
+  createdAt DateTime @default(now())
+
+  @@unique([chainId, address])
+}
+
+model RawTransaction {
+  id                Int      @id @default(autoincrement())
+  chainId           Int
+  walletId          Int
+  txHash            String
+  blockNumber       Int
+  timestamp         DateTime
+  fromAddr          String
+  toAddr            String?
+  value             String   /// native value in wei
+  gasUsed           String
+  effectiveGasPrice String
+  status            Int      /// 1 = success, 0 = revert
+
+  wallet      Wallet       @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  tokenDeltas TokenDelta[]
+  trades      Trade[]
+
+  @@unique([chainId, txHash])
+  @@index([walletId])
+}
+
+model TokenMetadata {
+  id       Int    @id @default(autoincrement())
+  chainId  Int
+  address  String
+  symbol   String  @default("???")
+  name     String  @default("")
+  decimals Int     @default(18)
+
+  @@unique([chainId, address])
+}
+
+// ── Deltas & Trades ──────────────────────────────────────────────────────────
+
+model TokenDelta {
+  id           Int    @id @default(autoincrement())
+  chainId      Int
+  walletId     Int
+  txId         Int
+  tokenAddress String
+  /// Signed raw delta (wei/smallest unit) as string
+  deltaRaw     String
+  /// Signed human-readable delta
+  deltaHuman   String
+
+  wallet Wallet         @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  rawTx  RawTransaction @relation(fields: [txId], references: [id], onDelete: Cascade)
+
+  @@unique([chainId, walletId, txId, tokenAddress])
+  @@index([walletId, tokenAddress])
+}
+
+model Trade {
+  id          Int      @id @default(autoincrement())
+  chainId     Int
+  walletId    Int
+  txId        Int
+  txHash      String
+  timestamp   DateTime
+  /// Token address the wallet spent (negative delta)
+  tokenIn     String
+  /// Token address the wallet received (positive delta)
+  tokenOut    String
+  /// Human-readable amount spent (absolute)
+  amountIn    String
+  /// Human-readable amount received
+  amountOut   String
+  /// Price of the subject token in USD at trade time
+  priceUsd    String?
+  /// Price of the subject token in ETH at trade time
+  priceEth    String?
+  /// How price was determined
+  priceSource String   /// STABLECOIN_RATIO | WETH_RATIO | UNKNOWN
+  /// Gas fee in native token (ETH), human-readable
+  gasFeeEth   String
+  /// Gas fee in USD
+  gasFeeUsd   String?
+  /// Trade classification confidence
+  confidence  String   /// HIGH | MED | LOW
+  /// true = bought the subject token; false = sold it
+  isBuy       Boolean
+  /// The "interesting" non-quote token
+  subjectToken String
+
+  wallet    Wallet         @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  rawTx     RawTransaction @relation(fields: [txId], references: [id], onDelete: Cascade)
+  pnlEvents PnlEvent[]
+
+  @@unique([chainId, walletId, txHash])
+  @@index([walletId, subjectToken])
+}
+
+// ── PnL Accounting ───────────────────────────────────────────────────────────
+
+model Lot {
+  id           Int       @id @default(autoincrement())
+  chainId      Int
+  walletId     Int
+  tokenAddress String
+  tradeId      Int
+  method       String    /// FIFO | AVG
+  qtyOriginal  String
+  qtyRemaining String
+  costBasisUsd String    /// per-unit cost in USD
+  costBasisEth String    /// per-unit cost in ETH
+  openedAt     DateTime
+  closedAt     DateTime?
+
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@index([walletId, tokenAddress, method])
+}
+
+model PnlEvent {
+  id             Int      @id @default(autoincrement())
+  chainId        Int
+  walletId       Int
+  tradeId        Int
+  tokenAddress   String
+  method         String   /// FIFO | AVG
+  qtySold        String
+  costBasisUsd   String   /// total cost basis for this qty
+  proceedsUsd    String   /// total proceeds for this qty
+  realizedPnlUsd String
+  costBasisEth   String
+  proceedsEth    String
+  realizedPnlEth String
+  gasFeeUsd      String
+  /// realized PnL minus gas
+  netPnlUsd      String
+  timestamp      DateTime
+
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  trade  Trade  @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+
+  @@index([walletId, tokenAddress, method])
+  @@index([tradeId])
+}
+
+model WalletSnapshot {
+  id                 Int      @id @default(autoincrement())
+  chainId            Int
+  walletId           Int
+  method             String   /// FIFO | AVG
+  totalRealizedUsd   String
+  totalUnrealizedUsd String
+  totalGasFeeUsd     String
+  totalNetPnlUsd     String
+  tokenCount         Int
+  tradeCount         Int
+  winCount           Int
+  lossCount          Int
+  computedAt         DateTime @default(now())
+
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@index([walletId, method])
+}
+
+// ── Price Cache ──────────────────────────────────────────────────────────────
+
+model PriceCache {
+  id              Int      @id @default(autoincrement())
+  chainId         Int
+  tokenAddress    String
+  timestampBucket DateTime /// floored to the nearest hour
+  priceUsd        String?
+  priceEth        String?
+  source          String
+
+  @@unique([chainId, tokenAddress, timestampBucket])
+}
